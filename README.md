@@ -11,6 +11,8 @@ Mobile-friendly web app for the FIFA World Cup 2026 (Canada · Mexico · USA, Ju
 - Tap any player for a short bio and photo (loaded live from Wikipedia)
 - Full knockout bracket: Round of 32 → 16 → Quarter-finals → Semi-finals → Third place → Final
 - Winners advance automatically through the bracket; penalty shootouts supported
+- Live score sync: results update automatically from Wikipedia every 5 minutes (plus a manual sync button); manual score entry still works as a fallback
+- Every match shows two times: stadium local time and your own timezone
 - Results saved on your device (localStorage)
 
 ## Use it

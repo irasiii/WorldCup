@@ -19,6 +19,10 @@ header{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,#0d1c4
 header h1{font-size:19px;font-weight:800;letter-spacing:.3px}
 header h1 span{color:var(--acc2)}
 header .sub{font-size:11.5px;color:var(--dim);margin-top:2px}
+#syncrow{display:flex;align-items:center;gap:10px;margin-top:8px}
+#syncBtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:var(--txt);border-radius:18px;padding:5px 12px;font-size:11.5px;font-weight:700;cursor:pointer}
+#syncBtn:disabled{opacity:.5}
+#syncStat{font-size:10.5px;color:var(--dim)}
 #champBanner{display:none;margin:10px 0 2px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#7a5c00,#b8860b);font-weight:800;font-size:15px;text-align:center}
 nav{position:fixed;bottom:0;left:0;right:0;z-index:60;display:flex;background:#0c1530;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:none;color:var(--dim);font-size:11px;padding:9px 0 8px;cursor:pointer;font-weight:600}
@@ -121,6 +125,7 @@ td.tm{cursor:pointer}
 <header>
   <h1>🏆 FIFA World Cup <span>2026</span></h1>
   <div class="sub">Canada · Mexico · United States — June 11 – July 19, 2026 · 48 teams · 104 matches</div>
+  <div id="syncrow"><button id="syncBtn" onclick="syncScores(1)">⟳ Sync live scores</button><span id="syncStat">auto-syncs every 5 min</span></div>
   <div id="champBanner"></div>
 </header>
 
@@ -281,7 +286,9 @@ const TINFO={"Mexico":{"hist":"El Tri are CONCACAF's most successful side and ar
 /* ================= STATE & LOGIC ================= */
 let R={};
 try{R=JSON.parse(localStorage.getItem("wc26")||"{}")}catch(e){R={}}
-function persist(){try{localStorage.setItem("wc26",JSON.stringify(R))}catch(e){}}
+let O={};
+try{O=JSON.parse(localStorage.getItem("wc26o")||"{}")}catch(e){O={}}
+function persist(){try{localStorage.setItem("wc26",JSON.stringify(R));localStorage.setItem("wc26o",JSON.stringify(O))}catch(e){}}
 const ALL=[...GM,...KM];
 const byNum={};ALL.forEach(m=>byNum[m[0]]=m);
 const isKO=m=>m[1].length>1||m[1]==="F";
@@ -320,6 +327,7 @@ function loser(n){const m=byNum[n],r=res(n);if(!r)return null;const w=winner(n);
 let T3=null;
 function teamAt(m,idx){ /* resolve team name or null; m[idx] is name (group) or code (KO) */
   const c=m[idx];if(!isKO(m))return c;
+  const o=O[m[0]];if(o)return idx===7?o.h:o.a;
   if(c==="3*"){return T3&&T3[m[0]]?T3[m[0]]:null}
   const k=c[0],v=c.slice(1);
   if(k==="1"||k==="2"){return groupDone(v)?standings(v)[k==="1"?0:1].team:null}
@@ -347,7 +355,7 @@ function fxHTML(m){
       <div class="row${w&&w===h?" win":""}"><span class="n">${esc(hn)}</span><span class="s">${hs}</span></div>
       <div class="row${w&&w===a?" win":""}"><span class="n">${esc(an)}</span><span class="s">${as}</span></div>
     </div>
-    <div class="meta"><b>${fdate(m[2])}</b> · ${m[3]} ${m[4]}<br>${esc(m[5])}<br>${esc(m[6])} <span class="badge${r?" ft":""}">${r?"FT":"M"+m[0]}</span><br><span style="opacity:.8">${tag}</span></div>
+    <div class="meta"><b>${fdate(m[2])}</b> · ${m[3]} ${m[4]} <span style="opacity:.65">venue</span><br>🕐 ${yourTime(m)} <span style="opacity:.65">your time</span><br>${esc(m[5])}<br>${esc(m[6])} <span class="badge${r?" ft":""}">${r?"FT":"M"+m[0]}</span><br><span style="opacity:.8">${tag}</span></div>
   </div>`;
 }
 function renderGroups(){
@@ -378,7 +386,7 @@ function renderMatches(){
   list=list.slice().sort((a,b)=>a[2].localeCompare(b[2])||a[3].localeCompare(b[3])||a[0]-b[0]);
   let d="";list.forEach(m=>{if(m[2]!==d){d=m[2];h+=`<div class="datehead">${new Date(d+"T12:00:00").toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"})}</div>`}
     h+=`<div class="mcard">${fxHTML(m)}</div>`});
-  h+='<p class="note">Kick-off times are local stadium time (ET / CT / PT / MX = central Mexico).</p>';
+  h+='<p class="note">Each match shows two times: kick-off at the stadium (ET / CT / PT / MX = central Mexico) and 🕐 the same moment in your own timezone.</p>';
   document.getElementById("v-matches").innerHTML=h;
 }
 function bmHTML(n){
@@ -423,7 +431,7 @@ function openSheet(n){
   if(!h||!a){alert("Teams for this match aren't decided yet — finish the earlier matches first.");return}
   cur=n;const r=R[n]||{};
   document.getElementById("shTitle").textContent=(isKO(m)?RNAME[m[1]]:"Group "+m[1])+" · Match "+n;
-  document.getElementById("shInfo").textContent=fdate(m[2])+" · "+m[3]+" "+m[4]+" · "+m[5]+", "+m[6];
+  document.getElementById("shInfo").textContent=fdate(m[2])+" · "+m[3]+" "+m[4]+" venue · "+yourTime(m)+" your time · "+m[5]+", "+m[6];
   document.getElementById("hN").textContent=fl(h)+h;document.getElementById("aN").textContent=fl(a)+a;
   document.getElementById("hNp").textContent=fl(h)+h;document.getElementById("aNp").textContent=fl(a)+a;
   hS.value=r.h??"";aS.value=r.a??"";hP.value=r.ph??"";aP.value=r.pa??"";
@@ -450,7 +458,7 @@ function clearResult(){if(cur==null)return;delete R[cur];persist();cascade();clo
 function cascade(){
   T3=thirdAssign();let changed=true;
   while(changed){changed=false;
-    for(const m of KM){const n=m[0];if(!R[n])continue;
+    for(const m of KM){const n=m[0];if(O[n])continue;if(!R[n])continue;
       const h=teamAt(m,7),a=teamAt(m,8);
       if(!h||!a||(R[n].th&&R[n].th!==h)||(R[n].ta&&R[n].ta!==a)){delete R[n];changed=true}}}
   persist();
@@ -518,7 +526,74 @@ async function openPlayer(t,i){
   body.innerHTML=h;
 }
 
+/* ================= DUAL TIME + LIVE SYNC ================= */
+const TZOFF={ET:-4,CT:-5,PT:-7,MX:-6};
+function utcOf(m){const[Y,Mo,D]=m[2].split("-").map(Number),[hh,mi]=m[3].split(":").map(Number);return Date.UTC(Y,Mo-1,D,hh,mi)-TZOFF[m[4]]*3600000}
+function yourTime(m){const d=new Date(utcOf(m));const t=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  const same=d.toLocaleDateString("en-CA")===m[2];
+  return t+(same?"":" · "+d.toLocaleDateString([],{month:"short",day:"numeric"}))}
+const WPAGES=["A","B","C","D","E","F","G","H","I","J","K","L"].map(g=>"2026_FIFA_World_Cup_Group_"+g).concat(["2026_FIFA_World_Cup_knockout_stage"]);
+const ALIAS={"czechia":"Czech Republic","czech republic":"Czech Republic","korea republic":"South Korea","south korea":"South Korea","côte d'ivoire":"Ivory Coast","cote d'ivoire":"Ivory Coast","ivory coast":"Ivory Coast","ir iran":"Iran","cabo verde":"Cape Verde","congo dr":"DR Congo","dr congo":"DR Congo","turkey":"Türkiye","türkiye":"Türkiye","united states":"United States","usa":"United States"};
+function canonTeam(s){
+  s=s.replace(/<[^>]*>/g,"").replace(/\[\[[^\]|]*\|([^\]]*)\]\]/g,"$1").replace(/\[\[([^\]]*)\]\]/g,"$1").replace(/\{\{[^}]*\}\}/g,"").replace(/&nbsp;/g," ").trim();
+  if(!s)return null;const k=s.toLowerCase();
+  if(ALIAS[k])return ALIAS[k];
+  for(const t in FLAG)if(t.toLowerCase()===k)return t;
+  return null}
+const MONTHS={january:1,february:2,march:3,april:4,may:5,june:6,july:7};
+function parseBlock(b){
+  const line=k=>{const m2=b.match(new RegExp("\\|\\s*"+k+"\\s*=\\s*([^\\n]*)"));return m2?m2[1]:""};
+  const t1=canonTeam(line("team1")),t2=canonTeam(line("team2"));
+  const sc=line("score").replace(/<ref[\s\S]*$/,"");
+  const sm=sc.match(/(\d+)\s*[–—-]\s*(\d+)/);
+  const pm=line("penaltyscore").match(/(\d+)\s*[–—-]\s*(\d+)/);
+  let date=null,dm=b.match(/\|\s*date\s*=[^\n]*?(January|February|March|April|May|June|July)\s+(\d{1,2}),?\s*2026/i);
+  if(dm)date="2026-"+String(MONTHS[dm[1].toLowerCase()]).padStart(2,"0")+"-"+String(+dm[2]).padStart(2,"0");
+  else{dm=b.match(/\|\s*date\s*=[^\n]*?2026[|\-/](\d{1,2})[|\-/](\d{1,2})/);if(dm)date="2026-"+String(+dm[1]).padStart(2,"0")+"-"+String(+dm[2]).padStart(2,"0")}
+  return{t1,t2,score:sm?[+sm[1],+sm[2]]:null,pens:pm?[+pm[1],+pm[2]]:null,date}}
+let syncTimer=null;
+async function syncScores(manual){
+  const btn=document.getElementById("syncBtn"),st=document.getElementById("syncStat");
+  if(btn){btn.disabled=true}if(st)st.textContent="Syncing…";
+  let updated=0,okFetch=false;
+  try{
+    const texts=await Promise.all(WPAGES.map(p=>
+      fetch("https://en.wikipedia.org/w/api.php?action=parse&prop=wikitext&format=json&formatversion=2&origin=*&redirects=1&page="+p)
+      .then(r=>r.json()).then(j=>(j.parse&&j.parse.wikitext)||"").catch(()=>"")));
+    okFetch=texts.some(t=>t.length>500);
+    const blocks=[];
+    texts.forEach((t,pi)=>t.split(/\{\{[Ff]ootball\s?box/).slice(1).forEach(b=>blocks.push({b,ko:pi===12})));
+    for(const{b,ko}of blocks){
+      const p=parseBlock(b);
+      if(!p.t1||!p.t2)continue;
+      let n=null,swap=false;
+      if(!ko){
+        for(const m of GM){if(m[7]===p.t1&&m[8]===p.t2){n=m[0];break}if(m[7]===p.t2&&m[8]===p.t1){n=m[0];swap=true;break}}
+      }else{
+        const cands=KM.filter(m=>!p.date||m[2]===p.date);
+        for(const m of cands){const h=teamAt(m,7),a=teamAt(m,8);
+          if(h===p.t1&&a===p.t2){n=m[0];break}if(h===p.t2&&a===p.t1){n=m[0];swap=true;break}}
+        if(n===null&&p.date){const un=cands.filter(m=>!teamAt(m,7)||!teamAt(m,8));if(un.length===1)n=un[0][0]}
+        if(n!==null){const o=swap?{h:p.t2,a:p.t1}:{h:p.t1,a:p.t2};
+          if(!O[n]||O[n].h!==o.h||O[n].a!==o.a){O[n]=o;updated++}}
+      }
+      if(n===null||!p.score)continue;
+      let[h,a]=p.score;if(swap)[h,a]=[a,h];
+      const e={h,a};
+      if(p.pens){let[ph,pa]=p.pens;if(swap)[ph,pa]=[pa,ph];e.ph=ph;e.pa=pa}
+      if(ko){e.th=O[n]?O[n].h:teamAt(byNum[n],7);e.ta=O[n]?O[n].a:teamAt(byNum[n],8)}
+      const old=R[n];
+      if(!old||old.h!==e.h||old.a!==e.a||old.ph!==e.ph||old.pa!==e.pa){R[n]=e;updated++}
+    }
+    persist();cascade();renderAll();
+    if(st)st.textContent=okFetch?("Updated "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+(updated?" · "+updated+" change"+(updated>1?"s":""):" · no new results")):"Couldn't reach Wikipedia";
+  }catch(e){if(st)st.textContent="Sync failed — offline?"}
+  if(btn)btn.disabled=false;
+}
+
 cascade();renderAll();
+syncScores();
+setInterval(syncScores,300000);
 </script>
 </body>
 </html>
