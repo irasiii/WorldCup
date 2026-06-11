@@ -15,6 +15,11 @@ Mobile-friendly web app for the FIFA World Cup 2026 (Canada · Mexico · USA, Ju
 - Every match shows two times: stadium local time and your own timezone
 - Results saved on your device (localStorage)
 
+## Get the app
+- **Web:** https://irasiii.github.io/WorldCup/ (enable GitHub Pages: Settings → Pages → main branch)
+- **Install on iPhone/Android (no store needed):** open the link above → *Add to Home Screen* — full-screen app with icon, works offline
+- **True native builds:** see [BUILDING.md](BUILDING.md) — ready-made Capacitor projects in `native/`
+
 ## Use it
 - **Web:** open `index.html`, or enable GitHub Pages (Settings → Pages → main branch) and visit `https://irasiii.github.io/WorldCup/`
 - **iOS / Android:** open the page in the browser → Share → **Add to Home Screen** — it installs like a native app

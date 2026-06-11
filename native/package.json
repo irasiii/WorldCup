@@ -1,0 +1,15 @@
+{
+  "name": "worldcup26",
+  "version": "1.0.0",
+  "private": true,
+  "description": "World Cup 2026 - native wrapper",
+  "scripts": {
+    "sync": "cap sync"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.4.0",
+    "@capacitor/cli": "^8.4.0",
+    "@capacitor/core": "^8.4.0",
+    "@capacitor/ios": "^8.4.0"
+  }
+}

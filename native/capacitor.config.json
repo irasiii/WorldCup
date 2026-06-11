@@ -1,0 +1,8 @@
+{
+  "appId": "com.irasiii.worldcup26",
+  "appName": "World Cup 26",
+  "webDir": "www",
+  "backgroundColor": "#0a1228",
+  "android": {"allowMixedContent": false},
+  "ios": {"contentInset": "always"}
+}
