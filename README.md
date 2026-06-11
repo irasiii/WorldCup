@@ -7,6 +7,8 @@ Mobile-friendly web app for the FIFA World Cup 2026 (Canada · Mexico · USA, Ju
 - Full official schedule: 104 matches with date, local kickoff time, stadium, and city
 - Tap any match to enter the result — standings update instantly
 - Best third-placed teams table (top 8 advance)
+- Tap any team for its history, country location and full 26-man squad
+- Tap any player for a short bio and photo (loaded live from Wikipedia)
 - Full knockout bracket: Round of 32 → 16 → Quarter-finals → Semi-finals → Third place → Final
 - Winners advance automatically through the bracket; penalty shootouts supported
 - Results saved on your device (localStorage)
